@@ -16,7 +16,28 @@ dynamic = ["version"]
 [project.urls]
 Source = "https://github.com/samuelcolvin/minifly"
 
+[dependency-groups]
+# what the Makefile recipes run with `uv run`; the versions are in uv.lock
+dev = [
+    # `make build-py`
+    "maturin>=1.9,<2",
+    # `make format-md` and `make lint-md`; the style is in .mdformat.toml
+    "mdformat>=1.0.0",
+    "mdformat-gfm>=1.0.0",
+]
+
+[tool.uv]
+required-version = ">=0.13.4"
+# the wheel holds a Rust binary: `uv run` installs the dev group and does not build minifly
+package = false
+# a release has to be a week old before `uv lock` takes it, the cooldown Dependabot is given
+exclude-newer = "7 days"
+
 [tool.maturin]
 # the wheel holds the minifly binary and no Python code
 bindings = "bin"
 strip = true
+include = [{ path = "LICENSE", format = "sdist" }]
+
+[tool.codespell]
+skip = ["Cargo.lock", "uv.lock"]

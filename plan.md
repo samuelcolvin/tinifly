@@ -45,11 +45,11 @@ already minified: img/logo.png
 Use ❌ in the summary when the exit code is 1. With `--check`, print only the files that are not minified (and any
 skipped or failed), then a summary that says to run `minifly <path>`.
 
-| Exit code | When |
-| --- | --- |
-| 0 | everything is minified, or was skipped as unsupported during a directory search |
-| 1 | a file failed, the path doesn't exist, a file named directly is unsupported, or `--check` found work to do |
-| 2 | bad arguments (clap's default) |
+| Exit code | When                                                                                                       |
+| --------- | ---------------------------------------------------------------------------------------------------------- |
+| 0         | everything is minified, or was skipped as unsupported during a directory search                            |
+| 1         | a file failed, the path doesn't exist, a file named directly is unsupported, or `--check` found work to do |
+| 2         | bad arguments (clap's default)                                                                             |
 
 ## When an image counts as minified
 
@@ -125,25 +125,25 @@ an interrupted run never leaves half an image. If the path is a symlink named di
 Measured on 2026-12-24 with images from Samuel's repositories. Quality is the median SSIMULACRA2 score, where 100 is
 identical. TinyPNG's own output for the same inputs is the baseline.
 
-| PNG, 50 images, 48.1 MB | Size after | Quality |
-| --- | --- | --- |
-| TinyPNG | 13.5 MB | 80.2 |
-| pngquant 65-85, then oxipng | 11.5 MB | 78.8 |
-| oxipng alone | 36.6 MB | 100 |
+| PNG, 50 images, 48.1 MB     | Size after | Quality |
+| --------------------------- | ---------- | ------- |
+| TinyPNG                     | 13.5 MB    | 80.2    |
+| pngquant 65-85, then oxipng | 11.5 MB    | 78.8    |
+| oxipng alone                | 36.6 MB    | 100     |
 
 | JPEG, 64 images, 7.9 MB | Size after | Quality |
-| --- | --- | --- |
-| TinyPNG | 4.0 MB | 71.3 |
-| MozJPEG quality 75 | 4.1 MB | 76.9 |
+| ----------------------- | ---------- | ------- |
+| TinyPNG                 | 4.0 MB     | 71.3    |
+| MozJPEG quality 75      | 4.1 MB     | 76.9    |
 
 The Rust quantizers, each followed by oxipng preset 4:
 
-| Images | Library | Licence | Size after | Median | Worst |
-| --- | --- | --- | --- | --- | --- |
-| 31 transparent | imagequant | GPL-3.0-or-later | 7.93 MB | 78.6 | 64.7 |
-| 31 transparent | color_quant | MIT | 8.08 MB | 76.1 | 33.5 |
-| 19 opaque | imagequant | GPL-3.0-or-later | 3.69 MB | 78.9 | 69.4 |
-| 19 opaque | quantette | MIT or Apache-2.0 | 4.51 MB | 85.6 | 72.8 |
+| Images         | Library     | Licence           | Size after | Median | Worst |
+| -------------- | ----------- | ----------------- | ---------- | ------ | ----- |
+| 31 transparent | imagequant  | GPL-3.0-or-later  | 7.93 MB    | 78.6   | 64.7  |
+| 31 transparent | color_quant | MIT               | 8.08 MB    | 76.1   | 33.5  |
+| 19 opaque      | imagequant  | GPL-3.0-or-later  | 3.69 MB    | 78.9   | 69.4  |
+| 19 opaque      | quantette   | MIT or Apache-2.0 | 4.51 MB    | 85.6   | 72.8  |
 
 quantette does well on opaque images but has no support for transparency, and most of our images are transparent
 cut-outs. color_quant's worst case is visibly bad. So minifly uses imagequant, which makes it **GPL-3.0-or-later**.
@@ -221,14 +221,14 @@ small helper that writes to a locked stdout and treats a closed pipe as a normal
 
 Suggested layout:
 
-| File | Holds |
-| --- | --- |
-| `src/main.rs` | arguments, exit code |
-| `src/run.rs` | file search, parallel run, output, atomic write |
-| `src/minify.rs` | the shared "is it minified, and if not what is the result" function |
-| `src/tag.rs` | reading, writing and removing the tag; PNG chunk and JPEG segment parsing |
-| `src/png.rs`, `src/jpeg.rs` | compression for each format |
-| `src/quantize.rs` | the one call into imagequant |
+| File                        | Holds                                                                     |
+| --------------------------- | ------------------------------------------------------------------------- |
+| `src/main.rs`               | arguments, exit code                                                      |
+| `src/run.rs`                | file search, parallel run, output, atomic write                           |
+| `src/minify.rs`             | the shared "is it minified, and if not what is the result" function       |
+| `src/tag.rs`                | reading, writing and removing the tag; PNG chunk and JPEG segment parsing |
+| `src/png.rs`, `src/jpeg.rs` | compression for each format                                               |
+| `src/quantize.rs`           | the one call into imagequant                                              |
 
 Also add:
 

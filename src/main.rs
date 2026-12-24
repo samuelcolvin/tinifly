@@ -21,7 +21,7 @@ use clap::Parser;
 
 /// Make PNG and JPEG files smaller, in place
 #[derive(Parser)]
-#[command(version)]
+#[command(name = "minifly", version)]
 struct Args {
     /// An image, or a directory to search for images
     path: PathBuf,

@@ -12,7 +12,9 @@ make format    # cargo fmt
 make lint      # cargo fmt --check, clippy with -D warnings, cargo deny
 make test      # cargo nextest run
 make all       # lint and test
+make format-md # mdformat; `make lint-md` checks without writing
 make build-py  # the PyPI wheel, into ./dist
+uvx prek run --all-files  # every hook, as the lint job in CI runs them
 
 cargo nextest run tag::         # the unit tests of one module
 cargo nextest run --test cli    # the tests that run the binary
@@ -44,3 +46,17 @@ cargo nextest run --test cli    # the tests that run the binary
 - `println!` and `unwrap` are denied outside tests. Print with `print` in `src/run.rs`.
 - An `#[allow]` needs a comment that says why.
 - Generate images for tests in code. Don't commit image files.
+
+## CI
+
+`.github/workflows/ci.yml` is the only workflow.
+It lints, tests on Linux and macOS, tests the `rust-version` in `Cargo.toml`, and builds the source distribution.
+On a push to `main`, or a pull request with the `Full Build` label, it also builds the wheels and runs the binary in each.
+The `check` job passes when `lint`, `test` and `build-sdist` pass.
+
+Pushing a tag that matches the version in `Cargo.toml` runs `release-pypi` and then `release-crates`.
+Both use trusted publishing through the GitHub environments of the same names, so the repository holds no token.
+The package is `minifly` on PyPI and `minifly-images` on crates.io, where another project owns `minifly`.
+
+mozjpeg's SIMD code for x86-64 needs `nasm`, so each x86-64 job installs it.
+Actions are pinned to a commit hash with the version in a comment.

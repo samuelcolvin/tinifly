@@ -1,0 +1,6 @@
+# Markdown style for `make format-md` and `make lint-md`; the Makefile lists the files with `git ls-files`.
+# mdformat does not rewrap prose: each sentence starts on a new line, see "Writing" in AGENTS.md.
+wrap = "keep"
+# ordered lists are numbered 1, 2, 3 in the source, not 1, 1, 1
+number = true
+end_of_line = "lf"

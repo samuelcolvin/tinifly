@@ -9,8 +9,10 @@
 	@uv --version || echo 'Please install uv: https://docs.astral.sh/uv/getting-started/installation/'
 
 .PHONY: install
-install: .cargo .uv ## Fetch the dependencies and check that the crate compiles
+install: .cargo .uv ## Fetch the dependencies and install the prek git hooks
 	cargo check --all-targets
+	uv sync --locked
+	uvx prek install --install-hooks
 
 .PHONY: format
 format: ## Format Rust code with cargo fmt
@@ -22,13 +24,24 @@ lint: ## Check formatting, lint with clippy, and check the dependencies with car
 	cargo clippy --all-targets -- -D warnings
 	cargo deny check
 
+# the tracked markdown files
+MD_FILES := $(shell git ls-files '*.md')
+
+.PHONY: format-md
+format-md: .uv ## Format markdown with mdformat
+	uv run --locked mdformat $(MD_FILES)
+
+.PHONY: lint-md
+lint-md: .uv ## Check markdown formatting with mdformat
+	uv run --locked mdformat --check $(MD_FILES)
+
 .PHONY: test
 test: ## Run the tests with nextest
 	cargo nextest run
 
 .PHONY: build-py
 build-py: .uv ## Build the PyPI wheel, which holds only the binary, into ./dist
-	uvx maturin build --release --locked --out dist
+	uv run --locked maturin build --release --locked --out dist
 
 .PHONY: all
 all: lint test ## Lint and test

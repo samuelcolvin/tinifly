@@ -1,13 +1,20 @@
 [package]
-name = "minifly"
+# other projects own minifly and minifly-cli on crates.io; the command and the PyPI package are both minifly
+name = "minifly-images"
 version = "0.1.0"
 edition = "2024"
+rust-version = "1.88"
 license = "GPL-3.0-or-later"
 description = "Make PNG and JPEG files smaller, in place, without a web service"
 repository = "https://github.com/samuelcolvin/minifly"
 readme = "README.md"
-# another project owns the name on crates.io
-publish = false
+keywords = ["png", "jpeg", "image", "compression", "optimize"]
+categories = ["multimedia::images", "command-line-utilities"]
+include = ["/src", "/README.md", "/LICENSE"]
+
+[[bin]]
+name = "minifly"
+path = "src/main.rs"
 
 [dependencies]
 clap = { version = "4.6.10", features = ["derive"] }

@@ -4,7 +4,7 @@ minifly makes PNG and JPEG files smaller, in place, on your own machine.
 It replaces [tinicly](https://github.com/samuelcolvin/tinicly), which sends each image to tinify.com and needs an
 API key.
 
-On 60 PNGs and 60 JPEGs from real projects it made the PNGs 73% smaller and the JPEGs 48% smaller in total.
+On 60 PNGs and 60 JPEGs from real projects it made the PNGs 68% smaller and the JPEGs 48% smaller in total.
 
 ## Usage
 

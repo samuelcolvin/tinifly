@@ -146,6 +146,20 @@ mod tests {
     }
 
     #[test]
+    fn a_small_gradient_in_a_flat_image_stays_smooth() {
+        // imagequant's own choice for this image is far fewer colours, which shows as bands
+        let pixel = |x: u8, y: usize| if y < 20 { [x, 40, 255 - x] } else { [30, 30, 30] };
+        let data: Vec<u8> = (0..400).flat_map(|y| (0..=255).flat_map(move |x| pixel(x, y))).collect();
+        let result = minified(&images::insert_png_chunk(
+            &images::encode_png(256, 400, ColorType::Rgb, BitDepth::Eight, &data),
+            *b"tEXt",
+            &[b'x'; 9000],
+        ));
+        let colours = chunk(&result, *b"PLTE").unwrap().len() / 3;
+        assert!((60..=64).contains(&colours), "{colours} colours");
+    }
+
+    #[test]
     fn transparency_survives() {
         let original = images::transparent_png(120, 90);
         let (before, after) = (images::decode_png(&original).2, images::decode_png(&minified(&original)).2);

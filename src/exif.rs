@@ -1,12 +1,13 @@
 //! Reads the orientation from an EXIF block, and builds a block that holds nothing else.
 //!
-//! An EXIF block is a TIFF file. It is stored as it is in a PNG `eXIf` chunk, and after `Exif\0\0` in a JPEG `APP1` segment.
+//! An EXIF block is a TIFF file. It is stored as it is in a PNG `eXIf` chunk, and after `Exif\0\0` in a JPEG
+//! `APP1` segment.
 
 const ORIENTATION: u16 = 0x0112;
 const SHORT: u16 = 3;
 
-/// Returns the orientation, from 2 to 8. An orientation of 1 is the default, so it is `None`, as is a block that does not
-/// parse.
+/// Returns the orientation, from 2 to 8. An orientation of 1 is the default, so it is `None`, as is a block that
+/// does not parse.
 pub fn orientation(tiff: &[u8]) -> Option<u8> {
     let big_endian = match tiff.get(..4)? {
         b"MM\0\x2a" => true,

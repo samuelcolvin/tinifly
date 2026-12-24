@@ -1,4 +1,4 @@
-//! Runs the `minifly` binary on images in temporary directories.
+//! Runs the `tinimage` binary on images in temporary directories.
 
 use std::fs;
 use std::os::unix::fs::{PermissionsExt, symlink};
@@ -17,9 +17,9 @@ use test_images as images;
 
 const WEBP: &[u8] = b"RIFF\x24\0\0\0WEBPVP8 ";
 
-/// Runs minifly in `directory` and returns its exit code and stdout, after checking that stderr is empty.
-fn minifly(directory: &Path, args: &[&str]) -> (i32, String) {
-    let output = Command::new(env!("CARGO_BIN_EXE_minifly")).args(args).current_dir(directory).output().unwrap();
+/// Runs tinimage in `directory` and returns its exit code and stdout, after checking that stderr is empty.
+fn tinimage(directory: &Path, args: &[&str]) -> (i32, String) {
+    let output = Command::new(env!("CARGO_BIN_EXE_tinimage")).args(args).current_dir(directory).output().unwrap();
     assert_eq!(String::from_utf8_lossy(&output.stderr), "");
     (output.status.code().unwrap(), String::from_utf8(output.stdout).unwrap())
 }
@@ -52,17 +52,17 @@ fn second_run_changes_nothing_and_check_agrees() {
     let dir = directory(&[("a.png", &png()), ("sub/b.jpg", &jpeg())]);
     let read = || (fs::read(dir.path().join("a.png")).unwrap(), fs::read(dir.path().join("sub/b.jpg")).unwrap());
 
-    let (code, output) = minifly(dir.path(), &["--check", "."]);
+    let (code, output) = tinimage(dir.path(), &["--check", "."]);
     assert_eq!(code, 1);
     assert!(output.contains("    not minified: ./a.png\n"), "{output}");
     assert!(output.contains("    not minified: ./sub/b.jpg\n"), "{output}");
     assert!(
-        output.ends_with("\n❌ 0 files already minified, 2 not minified\n  Run `minifly .` to minify them\n"),
+        output.ends_with("\n❌ 0 files already minified, 2 not minified\n  Run `tinimage .` to minify them\n"),
         "{output}"
     );
     assert_eq!(read(), (png(), jpeg()));
 
-    let (code, output) = minifly(dir.path(), &["."]);
+    let (code, output) = tinimage(dir.path(), &["."]);
     assert_eq!(code, 0);
     assert!(output.contains("     minified ok: ./a.png (↓ "), "{output}");
     assert!(output.ends_with("\n✅ 0 files already minified, 2 minified\n"), "{output}");
@@ -70,13 +70,13 @@ fn second_run_changes_nothing_and_check_agrees() {
     assert!(after.0.len() < png().len() && after.1.len() < jpeg().len());
     assert_eq!((file_count(dir.path()), file_count(&dir.path().join("sub"))), (2, 1));
 
-    let (code, output) = minifly(dir.path(), &["--check", "."]);
+    let (code, output) = tinimage(dir.path(), &["--check", "."]);
     assert_eq!(
         (code, output.as_str()),
-        (0, "minifly v0.1.0. Checking images are minified...\n\n✅ 2 files already minified, no files to minify\n")
+        (0, "tinimage v0.1.0. Checking images are minified...\n\n✅ 2 files already minified, no files to minify\n")
     );
 
-    let (code, output) = minifly(dir.path(), &["."]);
+    let (code, output) = tinimage(dir.path(), &["."]);
     assert_eq!(code, 0);
     assert!(output.contains("already minified: ./a.png\n"), "{output}");
     assert!(output.ends_with("\n✅ 2 files already minified, 0 minified\n"), "{output}");
@@ -103,7 +103,7 @@ fn search_finds_every_extension_and_skips_hidden_ignored_and_linked_files() {
     symlink(outside.path(), dir.path().join("linked")).unwrap();
     symlink(outside.path().join("h.png"), dir.path().join("link.png")).unwrap();
 
-    let (code, output) = minifly(dir.path(), &["."]);
+    let (code, output) = tinimage(dir.path(), &["."]);
     assert_eq!(code, 0);
     assert!(output.ends_with("\n✅ 0 files already minified, 4 minified\n"), "{output}");
     for name in ["a.PNG", "deep/er/b.JpG", "c.jpeg", "png-inside.jpg"] {
@@ -124,7 +124,7 @@ fn a_broken_file_does_not_stop_the_others() {
         ("odd.jpg", WEBP),
         ("palette.png", &images::palette_png(20, 20)),
     ]);
-    let (code, output) = minifly(dir.path(), &["."]);
+    let (code, output) = tinimage(dir.path(), &["."]);
     assert_eq!(code, 1);
     for line in [
         "          failed: ./broken.png (invalid PNG: the file is truncated)\n",
@@ -146,7 +146,7 @@ fn unsupported_files_only_fail_when_named_directly() {
     let cmyk = images::cmyk_jpeg(60, 60);
     let dir = directory(&[("odd.jpg", WEBP), ("animated.png", &animated), ("cmyk.jpg", &cmyk)]);
     for args in [["."].as_slice(), &["--check", "."]] {
-        let (code, output) = minifly(dir.path(), args);
+        let (code, output) = tinimage(dir.path(), args);
         assert_eq!(code, 0);
         assert!(output.contains("\n✅ 0 files already minified, "), "{output}");
         assert!(output.ends_with(", 3 skipped\n"), "{output}");
@@ -154,12 +154,12 @@ fn unsupported_files_only_fail_when_named_directly() {
     for (name, contents, reason) in
         [("odd.jpg", WEBP, "WebP data"), ("animated.png", &animated, "animated PNG"), ("cmyk.jpg", &cmyk, "CMYK JPEG")]
     {
-        let (code, output) = minifly(dir.path(), &[name]);
+        let (code, output) = tinimage(dir.path(), &[name]);
         assert_eq!(code, 1);
         assert_eq!(
             output,
             format!(
-                "minifly v0.1.0. Minifying images...\n         skipped: {name} ({reason})\n\n❌ 0 files already minified, 0 minified, 1 skipped\n"
+                "tinimage v0.1.0. Minifying images...\n         skipped: {name} ({reason})\n\n❌ 0 files already minified, 0 minified, 1 skipped\n"
             )
         );
         assert_eq!(fs::read(dir.path().join(name)).unwrap(), contents);
@@ -169,13 +169,13 @@ fn unsupported_files_only_fail_when_named_directly() {
 #[test]
 fn missing_paths_and_bad_arguments() {
     let dir = directory(&[]);
-    assert_eq!(minifly(dir.path(), &["missing.png"]), (1, "❌ missing.png does not exist\n".to_owned()));
+    assert_eq!(tinimage(dir.path(), &["missing.png"]), (1, "❌ missing.png does not exist\n".to_owned()));
     assert_eq!(
-        minifly(dir.path(), &["."]),
-        (0, "minifly v0.1.0. Minifying images...\n\n✅ 0 files already minified, 0 minified\n".to_owned())
+        tinimage(dir.path(), &["."]),
+        (0, "tinimage v0.1.0. Minifying images...\n\n✅ 0 files already minified, 0 minified\n".to_owned())
     );
     for args in [[].as_slice(), &["--unknown", "."]] {
-        let output = Command::new(env!("CARGO_BIN_EXE_minifly")).args(args).output().unwrap();
+        let output = Command::new(env!("CARGO_BIN_EXE_tinimage")).args(args).output().unwrap();
         assert_eq!(output.status.code(), Some(2));
     }
 }
@@ -187,10 +187,13 @@ fn a_file_that_would_save_under_5_percent_is_not_touched() {
     let path = dir.path().join("a.jpg");
     let modified = SystemTime::UNIX_EPOCH + Duration::from_secs(1_000_000_000);
     fs::File::options().write(true).open(&path).unwrap().set_modified(modified).unwrap();
-    let (code, output) = minifly(dir.path(), &["a.jpg"]);
+    let (code, output) = tinimage(dir.path(), &["a.jpg"]);
     assert_eq!(
         (code, output.as_str()),
-        (0, "minifly v0.1.0. Minifying images...\nalready minified: a.jpg\n\n✅ 1 file already minified, 0 minified\n")
+        (
+            0,
+            "tinimage v0.1.0. Minifying images...\nalready minified: a.jpg\n\n✅ 1 file already minified, 0 minified\n"
+        )
     );
     assert_eq!(fs::read(&path).unwrap(), contents);
     assert_eq!(fs::metadata(&path).unwrap().modified().unwrap(), modified);
@@ -202,7 +205,7 @@ fn permissions_are_kept() {
     for (name, mode) in [("a.png", 0o604), ("b.png", 0o755)] {
         let path = dir.path().join(name);
         fs::set_permissions(&path, fs::Permissions::from_mode(mode)).unwrap();
-        assert_eq!(minifly(dir.path(), &[name]).0, 0);
+        assert_eq!(tinimage(dir.path(), &[name]).0, 0);
         assert!(fs::read(&path).unwrap() != png());
         assert_eq!(fs::metadata(&path).unwrap().permissions().mode() & 0o777, mode);
     }
@@ -213,10 +216,10 @@ fn a_symlink_named_directly_stays_a_symlink() {
     let dir = directory(&[("images/a.png", &png())]);
     symlink("images/a.png", dir.path().join("link.png")).unwrap();
     symlink("images", dir.path().join("linked")).unwrap();
-    assert_eq!(minifly(dir.path(), &["link.png"]).0, 0);
+    assert_eq!(tinimage(dir.path(), &["link.png"]).0, 0);
     assert!(fs::symlink_metadata(dir.path().join("link.png")).unwrap().is_symlink());
     assert!(fs::read(dir.path().join("images/a.png")).unwrap().len() < png().len());
-    let (code, output) = minifly(dir.path(), &["linked"]);
+    let (code, output) = tinimage(dir.path(), &["linked"]);
     assert_eq!(code, 0);
     assert!(output.ends_with("\n✅ 1 file already minified, 0 minified\n"), "{output}");
 }
@@ -226,7 +229,7 @@ fn a_directory_that_cannot_be_written_is_a_failure() {
     let dir = directory(&[("images/a.png", &png())]);
     let images = dir.path().join("images");
     fs::set_permissions(&images, fs::Permissions::from_mode(0o555)).unwrap();
-    let (code, output) = minifly(dir.path(), &["images"]);
+    let (code, output) = tinimage(dir.path(), &["images"]);
     fs::set_permissions(&images, fs::Permissions::from_mode(0o755)).unwrap();
     assert_eq!(code, 1);
     assert!(output.contains("          failed: images/a.png ("), "{output}");
@@ -239,7 +242,7 @@ fn a_closed_pipe_does_not_stop_the_run() {
     let files: Vec<(String, Vec<u8>)> = (0..20).map(|i| (format!("{i}.png"), png())).collect();
     let files: Vec<(&str, &[u8])> = files.iter().map(|(name, png)| (name.as_str(), png.as_slice())).collect();
     let dir = directory(&files);
-    let mut child = Command::new(env!("CARGO_BIN_EXE_minifly"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_tinimage"))
         .arg(dir.path())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())

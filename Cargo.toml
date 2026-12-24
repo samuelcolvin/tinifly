@@ -1,20 +1,15 @@
 [package]
-# other projects own minifly and minifly-cli on crates.io; the command and the PyPI package are both minifly
-name = "minifly-images"
+name = "tinimage"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.88"
 license = "GPL-3.0-or-later"
 description = "Make PNG and JPEG files smaller, in place, without a web service"
-repository = "https://github.com/samuelcolvin/minifly"
+repository = "https://github.com/samuelcolvin/tinimage"
 readme = "README.md"
 keywords = ["png", "jpeg", "image", "compression", "optimize"]
 categories = ["multimedia::images", "command-line-utilities"]
 include = ["/src", "/README.md", "/LICENSE"]
-
-[[bin]]
-name = "minifly"
-path = "src/main.rs"
 
 [dependencies]
 clap = { version = "4.6.10", features = ["derive"] }

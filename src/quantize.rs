@@ -1,4 +1,4 @@
-//! The only call into imagequant. imagequant is why minifly is GPL, so this module is what to replace to change that.
+//! The only call into imagequant. imagequant is why tinimage is GPL, so this module is what to replace to change that.
 
 use imagequant::{Attributes, Error};
 use rgb::RGBA8;

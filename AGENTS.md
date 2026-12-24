@@ -1,8 +1,9 @@
 # Agent instructions
 
-minifly is a command line tool that makes PNG and JPEG files smaller in place.
+tinimage is a command line tool that makes PNG and JPEG files smaller in place.
 [`README.md`](README.md) is the user documentation; update it in the same change as the behaviour it describes.
-[`plan.md`](plan.md) is the original build plan, with the measurements behind the choice of libraries.
+[`plan.md`](plan.md) is the original build plan, from when the tool was called minifly, with the
+measurements behind the choice of libraries.
 Its compression settings are out of date: `src/quantize.rs` and `src/jpeg.rs` have the current ones.
 
 ## Commands
@@ -33,7 +34,7 @@ cargo nextest run --test cli    # the tests that run the binary
 
 ## Rules
 
-- Never run minifly on real files in place while testing. Copy them to a temporary directory first.
+- Never run tinimage on real files in place while testing. Copy them to a temporary directory first.
 - Don't change the tag format, or what the hash covers, without a new tag version.
   An image whose tag is no longer recognised is compressed again, and a JPEG loses quality each time.
 - Before changing a constant in `src/quantize.rs` or `src/jpeg.rs`, compare the file size with TinyPNG's at the same
@@ -51,12 +52,12 @@ cargo nextest run --test cli    # the tests that run the binary
 
 `.github/workflows/ci.yml` is the only workflow.
 It lints, tests on Linux and macOS, tests the `rust-version` in `Cargo.toml`, and builds the source distribution.
-On a push to `main`, or a pull request with the `Full Build` label, it also builds the wheels and runs the binary in each.
+On a push to `main`, or a pull request with the `Full Build` label, it also builds the wheels and runs the binary in
+each.
 The `check` job passes when `lint`, `test` and `build-sdist` pass.
 
 Pushing a tag that matches the version in `Cargo.toml` runs `release-pypi` and then `release-crates`.
 Both use trusted publishing through the GitHub environments of the same names, so the repository holds no token.
-The package is `minifly` on PyPI and `minifly-images` on crates.io, where another project owns `minifly`.
 
 mozjpeg's SIMD code for x86-64 needs `nasm`, so each x86-64 job installs it.
 Actions are pinned to a commit hash with the version in a comment.

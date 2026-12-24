@@ -394,23 +394,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
 
 [[package]]
-name = "minifly-images"
-version = "0.1.0"
-dependencies = [
- "clap",
- "ignore",
- "imagequant",
- "mozjpeg",
- "oxipng",
- "png",
- "rayon",
- "rgb",
- "tempfile",
- "thiserror",
- "xxhash-rust",
-]
-
-[[package]]
 name = "miniz_oxide"
 version = "0.8.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -692,6 +675,23 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1ad99c4c6d32803332c548b1af0540b357b3f5fc0be8f6c6bfe8b2e6ae784070"
 dependencies = [
  "cfg-if",
+]
+
+[[package]]
+name = "tinimage"
+version = "0.1.0"
+dependencies = [
+ "clap",
+ "ignore",
+ "imagequant",
+ "mozjpeg",
+ "oxipng",
+ "png",
+ "rayon",
+ "rgb",
+ "tempfile",
+ "thiserror",
+ "xxhash-rust",
 ]
 
 [[package]]

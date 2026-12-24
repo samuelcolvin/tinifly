@@ -12,7 +12,7 @@ pub enum Outcome {
     AlreadyMinified,
     /// The new contents of the file, including the tag.
     Minified(Vec<u8>),
-    /// The file is an image that minifly does not support. Holds what it is, such as `WebP data`.
+    /// The file is an image that tinimage does not support. Holds what it is, such as `WebP data`.
     Unsupported(&'static str),
 }
 
@@ -161,7 +161,7 @@ mod tests {
 
     #[test]
     fn jpeg_keeps_full_colour_resolution_only_for_colour_detail() {
-        // byte 7 of the frame header is the sampling of the first component, and 0x22 halves the resolution of the others
+        // byte 7 of the frame header is the sampling of the first component, and 0x22 halves that of the others
         let sampling = |jpeg: &[u8]| {
             let segments = jpeg_segments(jpeg).unwrap();
             segments.iter().find(|segment| segment.kind == 0xC2).unwrap().data[7]

@@ -3,7 +3,7 @@ requires = ["maturin>=1.9,<2"]
 build-backend = "maturin"
 
 [project]
-name = "minifly"
+name = "tinimage"
 description = "Make PNG and JPEG files smaller, in place, without a web service"
 readme = "README.md"
 license = "GPL-3.0-or-later"
@@ -14,7 +14,7 @@ keywords = ["png", "jpeg", "image", "compression"]
 dynamic = ["version"]
 
 [project.urls]
-Source = "https://github.com/samuelcolvin/minifly"
+Source = "https://github.com/samuelcolvin/tinimage"
 
 [dependency-groups]
 # what the Makefile recipes run with `uv run`; the versions are in uv.lock
@@ -28,13 +28,13 @@ dev = [
 
 [tool.uv]
 required-version = ">=0.13.4"
-# the wheel holds a Rust binary: `uv run` installs the dev group and does not build minifly
+# the wheel holds a Rust binary: `uv run` installs the dev group and does not build tinimage
 package = false
 # a release has to be a week old before `uv lock` takes it, the cooldown Dependabot is given
 exclude-newer = "7 days"
 
 [tool.maturin]
-# the wheel holds the minifly binary and no Python code
+# the wheel holds the tinimage binary and no Python code
 bindings = "bin"
 strip = true
 include = [{ path = "LICENSE", format = "sdist" }]

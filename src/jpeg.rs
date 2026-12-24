@@ -21,8 +21,8 @@ const QUALITY: f32 = 75.0;
 /// The loss of colour detail, in levels out of 255, above which an image keeps its full colour resolution.
 ///
 /// Halving the resolution makes files about 12% smaller at the same score for most images, but blurs small coloured
-/// details such as text, and no quality setting makes up for that. In measurements, every image above this limit scored at
-/// least 3 points higher with full resolution.
+/// details such as text, and no quality setting makes up for that. In measurements, every image above this limit
+/// scored at least 3 points higher with full resolution.
 const MAX_CHROMA_LOSS: f32 = 1.5;
 
 /// What the frame header (`SOF`) says about the image.

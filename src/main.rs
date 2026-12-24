@@ -1,4 +1,4 @@
-//! The `minifly` command: its arguments and exit code.
+//! The `tinimage` command: its arguments and exit code.
 
 mod error;
 mod exif;
@@ -21,7 +21,7 @@ use clap::Parser;
 
 /// Make PNG and JPEG files smaller, in place
 #[derive(Parser)]
-#[command(name = "minifly", version)]
+#[command(version)]
 struct Args {
     /// An image, or a directory to search for images
     path: PathBuf,

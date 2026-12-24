@@ -40,7 +40,7 @@ pub fn run(path: &Path, check: bool) -> bool {
     };
 
     let action = if check { "Checking images are minified" } else { "Minifying images" };
-    print(format_args!("minifly v{}. {action}...", env!("CARGO_PKG_VERSION")));
+    print(format_args!("tinimage v{}. {action}...", env!("CARGO_PKG_VERSION")));
 
     let statuses: Vec<Status> = if is_dir {
         let (files, search_errors) = find_images(path);
@@ -69,12 +69,12 @@ pub fn run(path: &Path, check: bool) -> bool {
     let failed = if failed == 0 { String::new() } else { format!(", {failed} failed") };
     print(format_args!("\n{icon} {already} {files} already minified, {minified_count}{skipped}{failed}"));
     if check && minified > 0 {
-        print(format_args!("  Run `minifly {}` to minify them", path.display()));
+        print(format_args!("  Run `tinimage {}` to minify them", path.display()));
     }
     success
 }
 
-/// Finds the files under `directory` that have an image's extension, and the errors from directories that cannot be read.
+/// Finds the files under `directory` that have an image's extension, and the errors from the search.
 fn find_images(directory: &Path) -> (Vec<PathBuf>, Vec<String>) {
     let mut files = Vec::new();
     let mut errors = Vec::new();
@@ -144,7 +144,7 @@ fn replace(path: &Path, contents: &[u8]) -> io::Result<()> {
     // renaming over a symlink would replace the link and leave the image it points to as it was
     let path = path.canonicalize()?;
     let directory = path.parent().unwrap_or(Path::new("/"));
-    let mut file = tempfile::Builder::new().prefix(".minifly-").tempfile_in(directory)?;
+    let mut file = tempfile::Builder::new().prefix(".tinimage-").tempfile_in(directory)?;
     file.write_all(contents)?;
     file.as_file().set_permissions(fs::metadata(&path)?.permissions())?;
     file.as_file().sync_all()?;
@@ -157,8 +157,8 @@ fn print_file(label: &str, text: &str) {
     print(format_args!("{label:>16}: {text}"));
 }
 
-/// Writes a line to stdout. An error is ignored: with `minifly images | head`, the pipe closes before the last line, and
-/// the remaining files still have to be minified.
+/// Writes a line to stdout. An error is ignored: with `tinimage images | head`, the pipe closes before the last line,
+/// and the remaining files still have to be minified.
 fn print(line: Arguments) {
     let _ = writeln!(io::stdout().lock(), "{line}");
 }

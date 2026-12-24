@@ -14,6 +14,7 @@ minifly --check <path>  # change nothing, exit 1 if any image is not minified
 ```
 
 ```text
+minifly v0.1.0. Minifying images...
 already minified: img/logo.png
      minified ok: img/photo.jpg (↓ 48%)
          skipped: img/odd.jpg (WebP data)

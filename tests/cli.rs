@@ -71,7 +71,10 @@ fn second_run_changes_nothing_and_check_agrees() {
     assert_eq!((file_count(dir.path()), file_count(&dir.path().join("sub"))), (2, 1));
 
     let (code, output) = minifly(dir.path(), &["--check", "."]);
-    assert_eq!((code, output.as_str()), (0, "\n✅ 2 files already minified, 0 not minified\n"));
+    assert_eq!(
+        (code, output.as_str()),
+        (0, "minifly v0.1.0. Checking images are minified...\n\n✅ 2 files already minified, no files to minify\n")
+    );
 
     let (code, output) = minifly(dir.path(), &["."]);
     assert_eq!(code, 0);
@@ -145,7 +148,7 @@ fn unsupported_files_only_fail_when_named_directly() {
     for args in [["."].as_slice(), &["--check", "."]] {
         let (code, output) = minifly(dir.path(), args);
         assert_eq!(code, 0);
-        assert!(output.contains("\n✅ 0 files already minified, 0 "), "{output}");
+        assert!(output.contains("\n✅ 0 files already minified, "), "{output}");
         assert!(output.ends_with(", 3 skipped\n"), "{output}");
     }
     for (name, contents, reason) in
@@ -155,7 +158,9 @@ fn unsupported_files_only_fail_when_named_directly() {
         assert_eq!(code, 1);
         assert_eq!(
             output,
-            format!("         skipped: {name} ({reason})\n\n❌ 0 files already minified, 0 minified, 1 skipped\n")
+            format!(
+                "minifly v0.1.0. Minifying images...\n         skipped: {name} ({reason})\n\n❌ 0 files already minified, 0 minified, 1 skipped\n"
+            )
         );
         assert_eq!(fs::read(dir.path().join(name)).unwrap(), contents);
     }
@@ -165,7 +170,10 @@ fn unsupported_files_only_fail_when_named_directly() {
 fn missing_paths_and_bad_arguments() {
     let dir = directory(&[]);
     assert_eq!(minifly(dir.path(), &["missing.png"]), (1, "❌ missing.png does not exist\n".to_owned()));
-    assert_eq!(minifly(dir.path(), &["."]), (0, "\n✅ 0 files already minified, 0 minified\n".to_owned()));
+    assert_eq!(
+        minifly(dir.path(), &["."]),
+        (0, "minifly v0.1.0. Minifying images...\n\n✅ 0 files already minified, 0 minified\n".to_owned())
+    );
     for args in [[].as_slice(), &["--unknown", "."]] {
         let output = Command::new(env!("CARGO_BIN_EXE_minifly")).args(args).output().unwrap();
         assert_eq!(output.status.code(), Some(2));
@@ -180,7 +188,10 @@ fn a_file_that_would_save_under_5_percent_is_not_touched() {
     let modified = SystemTime::UNIX_EPOCH + Duration::from_secs(1_000_000_000);
     fs::File::options().write(true).open(&path).unwrap().set_modified(modified).unwrap();
     let (code, output) = minifly(dir.path(), &["a.jpg"]);
-    assert_eq!((code, output.as_str()), (0, "already minified: a.jpg\n\n✅ 1 file already minified, 0 minified\n"));
+    assert_eq!(
+        (code, output.as_str()),
+        (0, "minifly v0.1.0. Minifying images...\nalready minified: a.jpg\n\n✅ 1 file already minified, 0 minified\n")
+    );
     assert_eq!(fs::read(&path).unwrap(), contents);
     assert_eq!(fs::metadata(&path).unwrap().modified().unwrap(), modified);
 }

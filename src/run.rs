@@ -39,6 +39,9 @@ pub fn run(path: &Path, check: bool) -> bool {
         }
     };
 
+    let action = if check { "Checking images are minified" } else { "Minifying images" };
+    print(format_args!("minifly v{}. {action}...", env!("CARGO_PKG_VERSION")));
+
     let statuses: Vec<Status> = if is_dir {
         let (files, search_errors) = find_images(path);
         for error in &search_errors {
@@ -57,10 +60,14 @@ pub fn run(path: &Path, check: bool) -> bool {
 
     let icon = if success { SUCCESS } else { FAILURE };
     let files = if already == 1 { "file" } else { "files" };
-    let action = if check { "not minified" } else { "minified" };
+    let minified_count = match (check, minified) {
+        (true, 0) => "no files to minify".to_owned(),
+        (true, _) => format!("{minified} not minified"),
+        (false, _) => format!("{minified} minified"),
+    };
     let skipped = if skipped == 0 { String::new() } else { format!(", {skipped} skipped") };
     let failed = if failed == 0 { String::new() } else { format!(", {failed} failed") };
-    print(format_args!("\n{icon} {already} {files} already minified, {minified} {action}{skipped}{failed}"));
+    print(format_args!("\n{icon} {already} {files} already minified, {minified_count}{skipped}{failed}"));
     if check && minified > 0 {
         print(format_args!("  Run `minifly {}` to minify them", path.display()));
     }
@@ -104,8 +111,8 @@ fn process(path: &Path, check: bool) -> Status {
             Status::Minified
         }
         Ok((Outcome::Minified(result), original_size)) => {
-            // minify returns a result only if it is smaller, and whole percentages are printed
-            let saved = (original_size - result.len()) * 100 / original_size;
+            // minify returns a result only if it is smaller; adding half of the divisor rounds to the nearest percent
+            let saved = ((original_size - result.len()) * 100 + original_size / 2) / original_size;
             print_file("minified ok", &format!("{name} (↓ {saved}%)"));
             Status::Minified
         }

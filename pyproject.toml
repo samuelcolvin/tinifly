@@ -1,0 +1,22 @@
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "minifly"
+description = "Make PNG and JPEG files smaller, in place, without a web service"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Samuel Colvin" }]
+keywords = ["png", "jpeg", "image", "compression"]
+dynamic = ["version"]
+
+[project.urls]
+Source = "https://github.com/samuelcolvin/minifly"
+
+[tool.maturin]
+# the wheel holds the minifly binary and no Python code
+bindings = "bin"
+strip = true

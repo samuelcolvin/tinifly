@@ -4,7 +4,7 @@ minifly makes PNG and JPEG files smaller, in place, on your own machine.
 It replaces [tinicly](https://github.com/samuelcolvin/tinicly), which sends each image to tinify.com and needs an
 API key.
 
-On 60 PNGs and 60 JPEGs from real projects it made the PNGs 68% smaller and the JPEGs 48% smaller in total.
+On 60 PNGs and 60 JPEGs from real projects it made the PNGs 68% smaller and the JPEGs 46% smaller in total.
 
 ## Usage
 
@@ -43,6 +43,7 @@ minifly overwrites the original, so keep a copy, for example in git, if you need
   then optimized with [oxipng](https://github.com/oxipng/oxipng).
   An image that would look too different with 256 colours is only optimized, which loses nothing.
 - **JPEG:** encoded again with [MozJPEG](https://github.com/mozilla/mozjpeg) at quality 75.
+  The colour is stored at half the resolution, unless the image has fine coloured details that would blur.
 
 ## How minifly recognises a minified image
 

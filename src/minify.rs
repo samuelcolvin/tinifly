@@ -160,6 +160,28 @@ mod tests {
     }
 
     #[test]
+    fn jpeg_keeps_full_colour_resolution_only_for_colour_detail() {
+        // byte 7 of the frame header is the sampling of the first component, and 0x22 halves the resolution of the others
+        let sampling = |jpeg: &[u8]| {
+            let segments = jpeg_segments(jpeg).unwrap();
+            segments.iter().find(|segment| segment.kind == 0xC2).unwrap().data[7]
+        };
+        assert_eq!(sampling(&minified(&images::photo_jpeg(120, 90, 98))), 0x22);
+
+        // thin red and blue lines
+        let data: Vec<u8> =
+            (0..120 * 90).flat_map(|i| if i % 5 == 0 { [220, 30, 30] } else { [30, 30, 200] }).collect();
+        // encode without halving the colour resolution, so that the lines are still there to detect
+        let mut encoder = ::mozjpeg::Compress::new(::mozjpeg::ColorSpace::JCS_RGB);
+        encoder.set_size(120, 90);
+        encoder.set_quality(98.0);
+        encoder.set_chroma_sampling_pixel_sizes((1, 1), (1, 1));
+        let mut encoder = encoder.start_compress(Vec::new()).unwrap();
+        encoder.write_scanlines(&data).unwrap();
+        assert_eq!(sampling(&minified(&encoder.finish().unwrap())), 0x11);
+    }
+
+    #[test]
     fn transparency_survives() {
         let original = images::transparent_png(120, 90);
         let (before, after) = (images::decode_png(&original).2, images::decode_png(&minified(&original)).2);

@@ -3,7 +3,7 @@
 minifly is a command line tool that makes PNG and JPEG files smaller in place.
 [`README.md`](README.md) is the user documentation; update it in the same change as the behaviour it describes.
 [`plan.md`](plan.md) is the original build plan, with the measurements behind the choice of libraries.
-Its PNG settings are out of date: `src/quantize.rs` has the current ones.
+Its compression settings are out of date: `src/quantize.rs` and `src/jpeg.rs` have the current ones.
 
 ## Commands
 
@@ -34,8 +34,8 @@ cargo nextest run --test cli    # the tests that run the binary
 - Never run minifly on real files in place while testing. Copy them to a temporary directory first.
 - Don't change the tag format, or what the hash covers, without a new tag version.
   An image whose tag is no longer recognised is compressed again, and a JPEG loses quality each time.
-- Before changing a constant in `src/quantize.rs`, compare the file size with TinyPNG's at the same SSIMULACRA2 score, on
-  many images, and look at gradients. The score does not notice all banding.
+- Before changing a constant in `src/quantize.rs` or `src/jpeg.rs`, compare the file size with TinyPNG's at the same
+  SSIMULACRA2 score, on many images, and look at the results. The score does not notice all banding in gradients.
 - `--check` must pass straight after a run, so both use `minify::minify`.
 - Image files are untrusted: check every length, and return an error instead of panicking.
 - mozjpeg reports errors by panicking. Call it only from inside `minify::minify`, which catches panics, and never set

@@ -1,6 +1,6 @@
 # Agent instructions
 
-tinimage is a command line tool that makes PNG and JPEG files smaller in place.
+tinifly is a command line tool that makes PNG and JPEG files smaller in place.
 [`README.md`](README.md) is the user documentation; update it in the same change as the behaviour it describes.
 [`plan.md`](plan.md) is the original build plan, from when the tool was called minifly, with the
 measurements behind the choice of libraries.
@@ -34,7 +34,7 @@ cargo nextest run --test cli    # the tests that run the binary
 
 ## Rules
 
-- Never run tinimage on real files in place while testing. Copy them to a temporary directory first.
+- Never run tinifly on real files in place while testing. Copy them to a temporary directory first.
 - Don't change the tag format, or what the hash covers, without a new tag version.
   An image whose tag is no longer recognised is compressed again, and a JPEG loses quality each time.
 - Before changing a constant in `src/quantize.rs` or `src/jpeg.rs`, compare the file size with TinyPNG's at the same

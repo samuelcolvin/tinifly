@@ -92,7 +92,7 @@ wheels = [
 ]
 
 [[package]]
-name = "tinimage"
+name = "tinifly"
 source = { virtual = "." }
 
 [package.dev-dependencies]

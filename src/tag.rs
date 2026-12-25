@@ -1,7 +1,7 @@
-//! Reads, writes and removes the tinimage tag, and parses the PNG chunks and JPEG segments that hold it.
+//! Reads, writes and removes the tinifly tag, and parses the PNG chunks and JPEG segments that hold it.
 //!
-//! The tag is `tinimage:1 h=<hash>`, where the hash is XXH3-64 of the whole file without the tag. In a PNG it is a
-//! `tEXt` chunk with the keyword `tinimage`, in a JPEG a `COM` segment.
+//! The tag is `tinifly:1 h=<hash>`, where the hash is XXH3-64 of the whole file without the tag. In a PNG it is a
+//! `tEXt` chunk with the keyword `tinifly`, in a JPEG a `COM` segment.
 
 use std::ops::Range;
 
@@ -10,8 +10,8 @@ use xxhash_rust::xxh3::Xxh3;
 use crate::error::{Error, Result};
 
 pub const PNG_SIGNATURE: &[u8; 8] = b"\x89PNG\r\n\x1a\n";
-const PNG_KEYWORD: &[u8] = b"tinimage\0";
-const JPEG_PREFIX: &[u8] = b"tinimage:";
+const PNG_KEYWORD: &[u8] = b"tinifly\0";
+const JPEG_PREFIX: &[u8] = b"tinifly:";
 /// The tag's version and the name of the hash field. A tag with any other start is ignored.
 const VERSION: &str = "1 h=";
 
@@ -171,7 +171,7 @@ fn find(format: Format, bytes: &[u8]) -> Result<Vec<(Range<usize>, &[u8])>> {
     })
 }
 
-/// Returns the hash in a tag's text, or `None` if the version is unknown or tinimage would not write that text.
+/// Returns the hash in a tag's text, or `None` if the version is unknown or tinifly would not write that text.
 fn parse(text: &[u8]) -> Option<u64> {
     let digits = str::from_utf8(text).ok()?.strip_prefix(VERSION)?;
     let valid = digits.len() == 16 && digits.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'));
@@ -186,7 +186,7 @@ fn hash(parts: &[&[u8]]) -> u64 {
     hasher.digest()
 }
 
-/// Builds a PNG chunk. `data` must be short: it is one of the few chunks tinimage writes itself.
+/// Builds a PNG chunk. `data` must be short: it is one of the few chunks tinifly writes itself.
 pub fn png_chunk(kind: [u8; 4], data: &[u8]) -> Vec<u8> {
     let body = [&kind, data].concat();
     let length = u32::try_from(data.len()).unwrap_or(u32::MAX);
@@ -198,7 +198,7 @@ fn jpeg_comment(data: &[u8]) -> Vec<u8> {
     [&[0xFF, COM], &length.to_be_bytes(), data].concat()
 }
 
-/// The CRC-32 that PNG uses, one bit at a time, which is fast enough for the few bytes of a chunk tinimage writes.
+/// The CRC-32 that PNG uses, one bit at a time, which is fast enough for the few bytes of a chunk tinifly writes.
 fn crc32(bytes: &[u8]) -> u32 {
     !bytes.iter().fold(u32::MAX, |crc, byte| {
         (0..8).fold(crc ^ u32::from(*byte), |crc, _| (crc >> 1) ^ (0xEDB8_8320 * (crc & 1)))
@@ -247,12 +247,12 @@ mod tests {
                     let chunks = png_chunks(&tagged).unwrap();
                     let [.., tag, end] = chunks.as_slice() else { panic!("too few chunks") };
                     assert_eq!((&tag.kind, &end.kind), (b"tEXt", b"IEND"));
-                    assert_eq!(tag.data, format!("tinimage\0{text}").as_bytes());
+                    assert_eq!(tag.data, format!("tinifly\0{text}").as_bytes());
                 }
                 Format::Jpeg => {
                     let segments = jpeg_segments(&tagged).unwrap();
                     assert_eq!((segments[0].kind, segments[1].kind), (APP0, COM));
-                    assert_eq!(segments[1].data, format!("tinimage:{text}").as_bytes());
+                    assert_eq!(segments[1].data, format!("tinifly:{text}").as_bytes());
                 }
             }
         }
@@ -312,10 +312,8 @@ mod tests {
                 [format!("2 h={hash}"), format!("1 h={hash}0"), "1 h=+123456789abcdef".to_owned(), upper, String::new()]
             {
                 let tagged = match format {
-                    Format::Png => {
-                        images::insert_png_chunk(&original, *b"tEXt", format!("tinimage\0{text}").as_bytes())
-                    }
-                    Format::Jpeg => images::insert_jpeg_segment(&original, COM, format!("tinimage:{text}").as_bytes()),
+                    Format::Png => images::insert_png_chunk(&original, *b"tEXt", format!("tinifly\0{text}").as_bytes()),
+                    Format::Jpeg => images::insert_jpeg_segment(&original, COM, format!("tinifly:{text}").as_bytes()),
                 };
                 assert!(!is_tagged(format, &tagged).unwrap(), "{text}");
                 assert_eq!(add(format, &tagged).unwrap(), add(format, &original).unwrap());

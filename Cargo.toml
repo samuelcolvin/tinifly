@@ -1,11 +1,11 @@
 [package]
-name = "tinimage"
+name = "tinifly"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.88"
 license = "GPL-3.0-or-later"
 description = "Make PNG and JPEG files smaller, in place, without a web service"
-repository = "https://github.com/samuelcolvin/tinimage"
+repository = "https://github.com/samuelcolvin/tinifly"
 readme = "README.md"
 keywords = ["png", "jpeg", "image", "compression", "optimize"]
 categories = ["multimedia::images", "command-line-utilities"]

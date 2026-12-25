@@ -1,4 +1,4 @@
-//! The `tinimage` command: its arguments and exit code.
+//! The `tinifly` command: its arguments and exit code.
 
 mod error;
 mod exif;

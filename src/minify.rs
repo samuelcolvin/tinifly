@@ -12,7 +12,7 @@ pub enum Outcome {
     AlreadyMinified,
     /// The new contents of the file, including the tag.
     Minified(Vec<u8>),
-    /// The file is an image that tinimage does not support. Holds what it is, such as `WebP data`.
+    /// The file is an image that tinifly does not support. Holds what it is, such as `WebP data`.
     Unsupported(&'static str),
 }
 

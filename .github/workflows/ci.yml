@@ -146,7 +146,7 @@ jobs:
       - name: check the sdist builds standalone
         run: |
           mkdir sdist-check
-          tar -xzf dist/tinimage-*.tar.gz -C sdist-check --strip-components=1
+          tar -xzf dist/tinifly-*.tar.gz -C sdist-check --strip-components=1
           cargo check --locked --manifest-path sdist-check/Cargo.toml
 
       - name: check the crate packages and builds as `cargo publish` would
@@ -157,7 +157,7 @@ jobs:
           name: pypi_files-sdist
           path: dist
 
-  # One wheel for each platform. It holds the tinimage binary and no Python code, so it is not tied to a Python version.
+  # One wheel for each platform. It holds the tinifly binary and no Python code, so it is not tied to a Python version.
   build:
     name: build on ${{ matrix.os }} (${{ matrix.target }}${{ matrix.os == 'linux' && format(' - {0}', matrix.manylinux || 'manylinux') || '' }})
     # only run on push to main, on tags, or if 'Full Build' label is present
@@ -247,16 +247,16 @@ jobs:
           merge-multiple: true
           path: dist
 
-      - run: uv tool install tinimage --no-index --find-links dist
-      - run: tinimage --version
-      - run: tinimage --help
+      - run: uv tool install tinifly --no-index --find-links dist
+      - run: tinifly --version
+      - run: tinifly --help
 
       # the manylinux wheel was installed above; Alpine takes the musllinux one
       - name: run the musllinux wheel on Alpine
         if: startsWith(matrix.name, 'linux')
         run: |
           docker run --rm -v "$PWD/dist:/dist:ro" python:3.13-alpine \
-            sh -c 'pip install tinimage --no-index --find-links /dist && tinimage --version'
+            sh -c 'pip install tinifly --no-index --find-links /dist && tinifly --version'
 
   inspect-assets:
     needs: [build, build-sdist]
@@ -308,7 +308,7 @@ jobs:
 
     environment:
       name: release-pypi
-      url: https://pypi.org/project/tinimage/${{ steps.check-version.outputs.VERSION }}
+      url: https://pypi.org/project/tinifly/${{ steps.check-version.outputs.VERSION }}
 
     # trusted publishing to PyPI via OIDC, no long-lived token required
     permissions:
@@ -349,7 +349,7 @@ jobs:
 
     environment:
       name: release-crates
-      url: https://crates.io/crates/tinimage/${{ steps.check-version.outputs.VERSION }}
+      url: https://crates.io/crates/tinifly/${{ steps.check-version.outputs.VERSION }}
 
     # trusted publishing to crates.io via OIDC, no long-lived token required
     permissions:

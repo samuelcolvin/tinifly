@@ -73,7 +73,7 @@ fn second_run_changes_nothing_and_check_agrees() {
     let (code, output) = tinifly(dir.path(), &["--check", "."]);
     assert_eq!(
         (code, output.as_str()),
-        (0, "tinifly v0.1.0. Checking images are minified...\n\n✅ 2 files already minified, no files to minify\n")
+        (0, "tinifly v1.0.0. Checking images are minified...\n\n✅ 2 files already minified, no files to minify\n")
     );
 
     let (code, output) = tinifly(dir.path(), &["."]);
@@ -159,7 +159,7 @@ fn unsupported_files_only_fail_when_named_directly() {
         assert_eq!(
             output,
             format!(
-                "tinifly v0.1.0. Minifying images...\n         skipped: {name} ({reason})\n\n❌ 0 files already minified, 0 minified, 1 skipped\n"
+                "tinifly v1.0.0. Minifying images...\n         skipped: {name} ({reason})\n\n❌ 0 files already minified, 0 minified, 1 skipped\n"
             )
         );
         assert_eq!(fs::read(dir.path().join(name)).unwrap(), contents);
@@ -172,7 +172,7 @@ fn missing_paths_and_bad_arguments() {
     assert_eq!(tinifly(dir.path(), &["missing.png"]), (1, "❌ missing.png does not exist\n".to_owned()));
     assert_eq!(
         tinifly(dir.path(), &["."]),
-        (0, "tinifly v0.1.0. Minifying images...\n\n✅ 0 files already minified, 0 minified\n".to_owned())
+        (0, "tinifly v1.0.0. Minifying images...\n\n✅ 0 files already minified, 0 minified\n".to_owned())
     );
     for args in [[].as_slice(), &["--unknown", "."]] {
         let output = Command::new(env!("CARGO_BIN_EXE_tinifly")).args(args).output().unwrap();
@@ -190,7 +190,7 @@ fn a_file_that_would_save_under_5_percent_is_not_touched() {
     let (code, output) = tinifly(dir.path(), &["a.jpg"]);
     assert_eq!(
         (code, output.as_str()),
-        (0, "tinifly v0.1.0. Minifying images...\nalready minified: a.jpg\n\n✅ 1 file already minified, 0 minified\n")
+        (0, "tinifly v1.0.0. Minifying images...\nalready minified: a.jpg\n\n✅ 1 file already minified, 0 minified\n")
     );
     assert_eq!(fs::read(&path).unwrap(), contents);
     assert_eq!(fs::metadata(&path).unwrap().modified().unwrap(), modified);
